@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -114,12 +115,20 @@ fun MiSegundoComposable() {
 fun ImagenInteractiva(){
     var escala by remember{mutableStateOf(1f)} // Escala de la imagen
     var posicion by remember{mutableStateOf(Offset(0f,0f))} //Posicion de la imagen
+    var rotacion by remember{mutableStateOf(0f)} //Ángulo de rotación
 
     Box(modifier = Modifier.fillMaxSize().pointerInput(Unit){
-        detectTransformGestures{_,desplazamiento, zoom, _ ->
+        detectTransformGestures{_,desplazamiento, zoom, rotacionGrados ->
             escala*=zoom // Aplicar zoom
             posicion+=desplazamiento //Aplica desplazamiento
+            rotacion+= rotacionGrados //Aplica rotación
         }
+    }.pointerInput(Unit){
+        detectTapGestures(onDoubleTap = {
+            escala=1f //Reset de la escala
+            posicion= Offset(0f,0f) //Reset de la posición
+            rotacion=0f //Reset de la rotación
+        })
     }, contentAlignment = Alignment.Center){
         Image(
             painter = painterResource(id = R.drawable.miura),
@@ -127,7 +136,8 @@ fun ImagenInteractiva(){
             modifier = Modifier.graphicsLayer(scaleX = escala.coerceIn(0.5f,3f),
                 scaleY = escala.coerceIn(0.5f,3f),
                 translationX = posicion.x, //Desplazamiento horizontal
-                translationY = posicion.y)) //Desplazamiento vertical
+                translationY = posicion.y,//Desplazamiento vertical
+                rotationZ = rotacion))
         }
 }
 
