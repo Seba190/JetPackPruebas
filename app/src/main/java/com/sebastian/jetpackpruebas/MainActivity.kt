@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,18 +47,39 @@ class MainActivity : ComponentActivity() {
 fun MiSegundoComposable() {
     //Declaramos el color de fondo de la interfaz
     var colorfondo by remember{mutableStateOf( Color.White)}
-    var posicionTexto by remember{mutableStateOf(Offset(0f,0f))}
-    Box(modifier = Modifier.fillMaxSize().padding(16.dp).background(colorfondo)){
+    var posicionTexto by remember{mutableStateOf(Offset(-300f,-800f))}
+    var anchoPantalla by remember{mutableStateOf(-300f)}
+    var altoPantalla by remember{mutableStateOf(-800f)}
+
+    var anchoTexto by remember{mutableStateOf(-300f)}
+    var altoTexto by remember{mutableStateOf(-800f)}
+
+
+
+    Box(modifier = Modifier.fillMaxSize().padding(16.dp).background(colorfondo)
+        .onGloballyPositioned{coordinates ->
+            anchoPantalla = coordinates.size.width.toFloat()
+            altoPantalla = coordinates.size.height.toFloat()
+
+        }){
         Image(
             painter = painterResource(id = R.drawable.miura),
             contentDescription = "Lamborghini Miura",
             modifier = Modifier.align(Alignment.Center).fillMaxSize()
         )
-        Text(text = "Lamborghini Miura",
+        Text(text = "Miura",
             fontSize = 24.sp,
-            color = Color.Yellow,
+            color = Color.Red,
             textAlign = TextAlign.Center,
-            modifier = Modifier
+            modifier = Modifier.onGloballyPositioned{ coordinates ->
+                anchoTexto = coordinates.size.width.toFloat()
+                altoTexto = coordinates.size.height.toFloat()
+                //Centrar elemento
+                if(posicionTexto==Offset(-300f,-800f)){
+                    //posicionTexto = Offset(0f, 0f)
+                    posicionTexto = Offset((anchoPantalla-anchoTexto)/2-300,(altoPantalla-altoTexto)/2-800)
+                }
+            }
                 .align(Alignment.Center)
                 .offset{
                     IntOffset(posicionTexto.x.toInt(), posicionTexto.y.toInt())
@@ -76,7 +98,7 @@ fun MiSegundoComposable() {
         //Boton en la parte superior izquierda
 
         Button(onClick = {colorfondo= Color(colorAleatorio())},
-            modifier = Modifier.align(Alignment.TopStart)) {
+            modifier = Modifier.align(Alignment.TopEnd)) {
             Text(text = "Cambiar Color")
         }
 
