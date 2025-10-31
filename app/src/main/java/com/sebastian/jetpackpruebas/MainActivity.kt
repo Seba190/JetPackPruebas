@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
@@ -62,11 +64,14 @@ fun MiSegundoComposable() {
             altoPantalla = coordinates.size.height.toFloat()
 
         }){
-        Image(
+       /* Image(
             painter = painterResource(id = R.drawable.miura),
             contentDescription = "Lamborghini Miura",
             modifier = Modifier.align(Alignment.Center).fillMaxSize()
-        )
+        )*/
+
+        ImagenInteractiva()
+
         Text(text = "Miura",
             fontSize = 24.sp,
             color = Color.Red,
@@ -103,6 +108,27 @@ fun MiSegundoComposable() {
         }
 
     }
+}
+
+@Composable
+fun ImagenInteractiva(){
+    var escala by remember{mutableStateOf(1f)} // Escala de la imagen
+    var posicion by remember{mutableStateOf(Offset(0f,0f))} //Posicion de la imagen
+
+    Box(modifier = Modifier.fillMaxSize().pointerInput(Unit){
+        detectTransformGestures{_,desplazamiento, zoom, _ ->
+            escala*=zoom // Aplicar zoom
+            posicion+=desplazamiento //Aplica desplazamiento
+        }
+    }, contentAlignment = Alignment.Center){
+        Image(
+            painter = painterResource(id = R.drawable.miura),
+            contentDescription = "Lamborghini Miura",
+            modifier = Modifier.graphicsLayer(scaleX = escala.coerceIn(0.5f,3f),
+                scaleY = escala.coerceIn(0.5f,3f),
+                translationX = posicion.x, //Desplazamiento horizontal
+                translationY = posicion.y)) //Desplazamiento vertical
+        }
 }
 
 fun colorAleatorio(): Long{
